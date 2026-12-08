@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PhishLens Security Warning - Deceptive Site Blocked</title>
+  <style>
+    :root {
+      --bg-body: #F5F4EF;
+      --bg-card: #FFFFFF;
+      --forest-green: #203D35;
+      --charcoal: #252B29;
+      --danger-red: #B94343;
+      --danger-bg: rgba(185, 67, 67, 0.08);
+      --border-subtle: #DCD9D0;
+      --secondary-grey: #858B87;
+      --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--charcoal);
+      font-family: var(--font-stack);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .warning-container {
+      width: 100%;
+      max-width: 620px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      box-shadow: 0 4px 16px rgba(37, 43, 41, 0.06);
+      overflow: hidden;
+    }
+
+    .warning-header {
+      background: var(--danger-red);
+      color: #FFFFFF;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .warning-icon {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+    }
+
+    .header-text h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .header-text p {
+      font-size: 12px;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .warning-body {
+      padding: 24px;
+    }
+
+    .alert-lead {
+      font-size: 14px;
+      color: var(--charcoal);
+      margin-bottom: 16px;
+      font-weight: 500;
+    }
+
+    .url-block {
+      background: var(--bg-body);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 12px 14px;
+      margin-bottom: 20px;
+    }
+
+    .url-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--secondary-grey);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 4px;
+    }
+
+    .url-text {
+      font-size: 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--danger-red);
+      word-break: break-all;
+      font-weight: 600;
+    }
+
+    .destination-domain {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-subtle);
+      font-size: 12px;
+      color: var(--charcoal);
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .destination-domain-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--secondary-grey);
+    }
+
+    .destination-domain-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 700;
+      color: var(--charcoal);
+      word-break: break-all;
+    }
+
+    .redirect-notice {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: rgba(32, 61, 53, 0.06);
+      border-left: 3px solid var(--forest-green);
+      border-radius: 3px;
+      font-size: 12px;
+      color: var(--charcoal);
+      line-height: 1.4;
+    }
+
+    .redirect-notice.hidden {
+      display: none;
+    }
+
+    .threat-card {
+      background: var(--danger-bg);
+      border: 1px solid rgba(185, 67, 67, 0.2);
+      border-radius: 4px;
+      padding: 14px 16px;
+      margin-bottom: 24px;
+    }
+
+    .threat-card-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--danger-red);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .score-badge {
+      background: var(--danger-red);
+      color: #FFFFFF;
+      padding: 2px 8px;
+      border-radius: 3px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .reasons-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .reasons-list li {
+      font-size: 12px;
+      color: var(--charcoal);
+      position: relative;
+      padding-left: 14px;
+      line-height: 1.4;
+    }
+
+    .reasons-list li::before {
+      content: "•";
+      color: var(--danger-red);
+      position: absolute;
+      left: 2px;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .guidance-box {
+      font-size: 12px;
+      color: var(--secondary-grey);
+      line-height: 1.5;
+      margin-bottom: 24px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .btn-safety {
+      background: var(--forest-green);
+      color: #FFFFFF;
+      border: 1px solid var(--forest-green);
+      border-radius: 4px;
+      padding: 10px 20px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: var(--font-stack);
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+      box-sizing: border-box;
+      line-height: 1.2;
+    }
+
+    .btn-safety:hover {
+      background: #172D27;
+      border-color: #172D27;
+      opacity: 0.95;
+    }
+
+    .btn-bypass {
+      background: var(--forest-green);
+      color: #FFFFFF;
+      border: 1px solid var(--forest-green);
+      border-radius: 4px;
+      padding: 10px 20px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: var(--font-stack);
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+      box-sizing: border-box;
+      line-height: 1.2;
+      text-decoration: none;
+    }
+
+    .btn-bypass:hover {
+      background: #172D27;
+      border-color: #172D27;
+      opacity: 0.95;
+    }
+
+    .btn-safety:disabled, .btn-bypass:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .warning-error-box {
+      margin-top: 14px;
+      padding: 10px 14px;
+      background: #FDF2F2;
+      border: 1px solid #E8A8A8;
+      border-radius: 4px;
+      font-size: 12px;
+      color: var(--danger-red);
+      line-height: 1.4;
+    }
+
+    .warning-error-box.hidden {
+      display: none;
+    }
+
+    .spin {
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Suspicious mode variants */
+    body.status-suspicious {
+      --danger-red: #C58B32;
+      --danger-bg: rgba(197, 139, 50, 0.09);
+    }
+
+    body.status-suspicious .warning-header {
+      background: #C58B32;
+    }
+
+    body.status-suspicious .score-badge {
+      background: #C58B32;
+    }
+
+    body.status-suspicious .url-text {
+      color: #C58B32;
+    }
+
+    body.status-suspicious .reasons-list li::before {
+      color: #C58B32;
+    }
+
+    .footer-brand {
+      margin-top: 18px;
+      font-size: 11px;
+      color: var(--secondary-grey);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+  <main class="warning-container">
+    <header id="warning-header" class="warning-header">
+      <svg class="warning-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+        <line x1="12" y1="9" x2="12" y2="13"/>
+        <line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      <div class="header-text">
+        <h1 id="warning-title">Phishing Threat Identified</h1>
+        <p id="warning-subtitle">PhishLens Automatic AI Protection has flagged this website</p>
+      </div>
+    </header>
+
+    <div class="warning-body">
+      <p id="warning-lead" class="alert-lead">
+        This website is pretending to be a trusted service to steal your passwords, credit cards, or personal information.
+      </p>
+
+      <div class="url-block">
+        <div class="url-label">Suspected Deceptive URL</div>
+        <div id="blocked-url" class="url-text">Loading URL...</div>
+        <div id="destination-domain" class="destination-domain">
+          <span class="destination-domain-label">Actual destination domain:</span>
+          <span id="destination-domain-value" class="destination-domain-value">--</span>
+        </div>
+        <div id="redirect-notice" class="redirect-notice hidden"></div>
+      </div>
+
+      <div class="threat-card">
+        <div class="threat-card-title">
+          <span>Security Threat Summary</span>
+          <span id="risk-badge" class="score-badge">RISK: --/100</span>
+        </div>
+        <ul id="reasons-list" class="reasons-list">
+          <li>Checking website address and safety indicators...</li>
+        </ul>
+      </div>
+
+      <p id="guidance-box" class="guidance-box">
+        <strong>What you should do:</strong> Do not enter passwords, security codes, credit card details, or personal information on this page. Real companies will never ask you to verify details through suspicious links.
+      </p>
+
+      <div class="action-row">
+        <button id="btn-safe" class="btn-safety">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          GO BACK TO SAFETY
+        </button>
+        <button id="btn-proceed" class="btn-bypass">
+          PROCEED ANYWAY
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <div id="warning-error-box" class="warning-error-box hidden" role="alert"></div>
+    </div>
+  </main>
+
+  <footer class="footer-brand">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+    </svg>
+    <span>PhishLens Autonomous Security Engine • Browser Security Extension</span>
+  </footer>
+
+  <script src="warning.js"></script>
+</body>
+</html>

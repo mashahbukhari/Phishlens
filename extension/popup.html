@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PhishLens - Security Overview</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app-wrapper">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand-group">
+        <div class="brand-symbol">
+          <svg width="24" height="24" viewBox="0 0 128 128" fill="none">
+            <rect x="6" y="6" width="116" height="116" rx="34" ry="34" fill="#DCFCE7"/>
+            <path d="M 64 23 L 97 35 L 97 66 C 97 88 82 100 64 106 C 46 100 31 88 31 66 L 31 35 Z" fill="#15803D"/>
+            <line x1="73" y1="77" x2="91" y2="95" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="60" cy="64" r="19" stroke="#FFFFFF" stroke-width="6.5" fill="#15803D"/>
+            <path d="M 51 64 L 59 72 L 70 56" stroke="#BBF7D0" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-meta">
+          <span class="brand-name">PhishLens</span>
+          <span class="brand-sub">Security Monitor</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <div id="connection-status-pill" class="status-indicator-pill pill-online" title="Backend connection state">
+          <span class="status-dot"></span>
+          <span id="connection-status-text">Active</span>
+        </div>
+        <button id="btn-open-settings" class="settings-link-btn" title="Open Settings">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Automatic Protection Status Row (controlled via Settings) -->
+    <div class="control-bar">
+      <div class="control-label-group">
+        <span class="control-title">Automatic Protection</span>
+        <span id="auto-scan-hint" class="control-hint">Automatic scanning enabled • Manage in Settings</span>
+      </div>
+      <span id="auto-protection-badge" class="auto-status-pill auto-status-active" title="Manage Automatic Protection in Settings">ACTIVE</span>
+    </div>
+
+    <!-- Test a Website Section -->
+    <section class="test-website-section">
+      <div class="test-header-row">
+        <span class="section-label">TEST A WEBSITE</span>
+        <span id="test-mode-badge" class="mode-badge hidden">Manual Test</span>
+      </div>
+      <div class="test-input-group">
+        <input
+          type="text"
+          id="manual-url-input"
+          class="manual-url-input"
+          placeholder="Enter or paste URL (e.g. http://www.qa1am.com)"
+          autocomplete="off"
+          spellcheck="false"
+        >
+        <button id="btn-check-url" class="btn-check-url" title="Analyze URL with real PhishLens ML pipeline">
+          <span id="check-btn-text">Check URL</span>
+          <div id="check-btn-spinner" class="inline-spinner hidden"></div>
+        </button>
+      </div>
+      <div id="test-error-msg" class="test-error-msg hidden"></div>
+    </section>
+
+    <!-- Active Tab / Target URL Section -->
+    <section class="url-section">
+      <div class="url-header-row">
+        <span id="target-section-label" class="section-label">ACTIVE WEBSITE</span>
+        <span id="protocol-pill" class="protocol-tag">HTTPS</span>
+      </div>
+      <div class="url-display">
+        <div id="target-domain" class="domain-text">Resolving active tab...</div>
+        <div id="target-full-url" class="full-url-text">Please wait...</div>
+      </div>
+      <div id="view-active-tab-row" class="view-active-tab-row hidden">
+        <button id="btn-restore-active-tab" class="btn-restore-link">← Return to active tab</button>
+      </div>
+    </section>
+
+    <!-- Scan Status & State Banners -->
+    <div id="state-scanning" class="state-banner hidden">
+      <div class="compact-spinner"></div>
+      <span>Analyzing complete URL and security metrics...</span>
+    </div>
+
+    <div id="state-unavailable" class="state-banner state-banner-unavailable hidden">
+      <div class="state-icon">⚠️</div>
+      <div class="state-text">
+        <strong>Protection Unavailable</strong>
+        <p>PhishLens AI backend is unreachable. Start server on http://127.0.0.1:5000.</p>
+      </div>
+    </div>
+
+    <!-- Main Results Section -->
+    <main id="results-container" class="results-container">
+      
+      <!-- Primary Verdict Block -->
+      <section id="verdict-block" class="verdict-block verdict-neutral">
+        <div class="verdict-header-row">
+          <div class="verdict-badge-wrapper">
+            <span id="verdict-badge" class="verdict-pill">PENDING</span>
+          </div>
+          <div class="risk-metric">
+            <span class="risk-caption">RISK SCORE</span>
+            <span id="risk-score-display" class="risk-number">--</span>
+            <span class="risk-scale">/100</span>
+          </div>
+        </div>
+        <p id="verdict-summary" class="verdict-summary-text">Ready to inspect page.</p>
+      </section>
+
+      <!-- Security Diagnostic Checks Table -->
+      <section class="diagnostics-section">
+        <div class="section-label" style="margin-bottom: 8px;">SECURITY CHECKS</div>
+        <div class="check-list">
+          
+          <div class="check-row" id="row-url-structure">
+            <div class="check-row-top">
+              <span class="check-name">URL Structure</span>
+              <span id="check-val-structure" class="check-status status-pass">Normal</span>
+            </div>
+            <span id="check-desc-structure" class="check-detail">The web address follows a standard format.</span>
+          </div>
+
+          <div class="check-row" id="row-domain-similarity">
+            <div class="check-row-top">
+              <span class="check-name">Domain Reputation</span>
+              <span id="check-val-domain" class="check-status status-pass">Verified Domain</span>
+            </div>
+            <span id="check-desc-domain" class="check-detail">The domain resolves normally and does not mimic a known brand.</span>
+          </div>
+
+          <div class="check-row" id="row-https">
+            <div class="check-row-top">
+              <span class="check-name">Connection Security</span>
+              <span id="check-val-https" class="check-status status-pass">HTTPS Encrypted</span>
+            </div>
+            <span id="check-desc-https" class="check-detail">Your connection to this website is encrypted.</span>
+          </div>
+
+          <div class="check-row" id="row-entropy">
+            <div class="check-row-top">
+              <span class="check-name">URL Entropy</span>
+              <span id="check-val-entropy" class="check-status status-pass">Normal</span>
+            </div>
+            <span id="check-desc-entropy" class="check-detail">The web address uses ordinary, readable characters.</span>
+          </div>
+
+          <div class="check-row" id="row-forms">
+            <div class="check-row-top">
+              <span class="check-name">Page & Form Safety</span>
+              <span id="check-val-forms" class="check-status status-muted">Not Checked Yet</span>
+            </div>
+            <span id="check-desc-forms" class="check-detail">Page content wasn't inspected yet; this result is based on the web address alone.</span>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Detection Explanations -->
+      <section class="reasons-section">
+        <div class="section-label" style="margin-bottom: 6px;">EVALUATION REASONS</div>
+        <ul id="reasons-list" class="reasons-list">
+          <li>Awaiting analysis results.</li>
+        </ul>
+      </section>
+
+      <!-- Bottom Manual Action & Privacy Row -->
+      <div class="action-bar">
+        <button id="btn-manual-scan" class="btn-rescan">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+          <span id="btn-scan-label">Scan Again</span>
+        </button>
+        <span class="privacy-note">100% Stateless • Zero History</span>
+      </div>
+
+    </main>
+
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PhishLens - Back to Safety</title>
+  <style>
+    :root {
+      --forest-green: #203D35;
+      --security-green: #27845A;
+      --bg-body: #F5F4EF;
+      --card-bg: #FFFFFF;
+      --charcoal: #252B29;
+      --secondary-grey: #5C6360;
+      --border-subtle: #E2DFD8;
+      --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--charcoal);
+      font-family: var(--font-stack);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .safe-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-top: 4px solid var(--security-green);
+      border-radius: 6px;
+      box-shadow: 0 8px 24px rgba(37, 43, 41, 0.06);
+      padding: 28px 26px;
+      text-align: center;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 14px;
+      display: block;
+      border-radius: 10px;
+    }
+
+    h1 {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--forest-green);
+      margin-bottom: 8px;
+    }
+
+    p {
+      font-size: 13px;
+      color: var(--secondary-grey);
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+
+    .hint-box {
+      background: var(--bg-body);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: var(--charcoal);
+    }
+
+    .footer {
+      margin-top: 16px;
+      font-size: 11px;
+      color: var(--secondary-grey);
+    }
+  </style>
+</head>
+<body>
+  <main class="safe-card">
+    <img class="brand-icon" src="icons/icon128.png" alt="PhishLens">
+    <h1>You're Back to Safety</h1>
+    <p>
+      PhishLens stopped navigation to the flagged website. There was no previous web page in this tab to return to.
+    </p>
+    <div class="hint-box">
+      You can type a new web address in the address bar or close this tab safely.
+    </div>
+  </main>
+  <footer class="footer">PhishLens Browser Security Extension</footer>
+</body>
+</html>
