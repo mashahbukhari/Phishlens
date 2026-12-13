@@ -8,11 +8,9 @@ import json
 import os
 from datetime import datetime, timezone
 import joblib
-import numpy as np
 from lightgbm import LGBMClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
-from ml.compare_models import run_model_comparison
 from ml.preprocess import load_and_preprocess_dataset
 
 MODEL_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "backend", "models")
@@ -20,42 +18,29 @@ MODEL_PATH = os.path.join(MODEL_DIR, "phishlens_model.joblib")
 METADATA_PATH = os.path.join(MODEL_DIR, "model_metadata.json")
 
 
-def train_production_model(model_type: str = "lightgbm", force_recompute: bool = False):
+def train_production_model(force_recompute: bool = False):
     """
-    Trains the production phishing detection model, wraps it in a preprocessing Pipeline,
+    Trains the production LightGBM phishing detection model, wraps it in a preprocessing Pipeline,
     evaluates thresholds, and exports the serialized model and metadata.
     """
     os.makedirs(MODEL_DIR, exist_ok=True)
     X_train, X_test, y_train, y_test, feature_names = load_and_preprocess_dataset(force_recompute=force_recompute)
 
-    print(f"\n[+] Building production pipeline with model: {model_type.upper()}...")
+    model_type = "lightgbm"
+    print("\n[+] Building production pipeline with model: LIGHTGBM...")
 
-    if model_type.lower() == "lightgbm":
-        classifier = LGBMClassifier(
-            n_estimators=160,
-            learning_rate=0.06,
-            num_leaves=28,
-            max_depth=8,
-            min_child_samples=25,
-            subsample=0.85,
-            colsample_bytree=0.80,
-            class_weight="balanced",
-            random_state=42,
-            verbose=-1
-        )
-    elif model_type.lower() == "random_forest":
-        from sklearn.ensemble import RandomForestClassifier
-        classifier = RandomForestClassifier(
-            n_estimators=180,
-            max_depth=16,
-            min_samples_split=3,
-            min_samples_leaf=2,
-            class_weight="balanced",
-            random_state=42,
-            n_jobs=-1
-        )
-    else:
-        raise ValueError(f"Unknown model_type: {model_type}")
+    classifier = LGBMClassifier(
+        n_estimators=160,
+        learning_rate=0.06,
+        num_leaves=28,
+        max_depth=8,
+        min_child_samples=25,
+        subsample=0.85,
+        colsample_bytree=0.80,
+        class_weight="balanced",
+        random_state=42,
+        verbose=-1
+    )
 
     # Create Scikit-learn Pipeline with StandardScaler
     pipeline = Pipeline([
@@ -134,4 +119,4 @@ def train_production_model(model_type: str = "lightgbm", force_recompute: bool =
 
 
 if __name__ == "__main__":
-    train_production_model(model_type="lightgbm", force_recompute=True)
+    train_production_model(force_recompute=True)

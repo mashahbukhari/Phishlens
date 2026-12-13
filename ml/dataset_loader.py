@@ -1,8 +1,10 @@
 """
 PhishLens - Dataset Acquisition and Preparation Pipeline
-Downloads authentic, reputable phishing and legitimate URL datasets from verified
-academic and cybersecurity repositories (Tranco, Citizen Lab, Mitchell Krog Phishing.Database, OpenPhish).
-Cleans, normalizes, deduplicates, and balances the dataset for ML training.
+
+Collects phishing and legitimate URL examples from external sources,
+uses curated fallback examples when downloads are insufficient,
+validates and removes duplicate URLs, balances both classes,
+and saves the prepared dataset for machine learning.
 """
 
 import io

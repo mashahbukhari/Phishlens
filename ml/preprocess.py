@@ -1,7 +1,7 @@
 """
 PhishLens - Preprocessing and Feature Extraction Pipeline
-Loads the dataset, extracts 25 comprehensive URL features, performs domain-based
-stratified train/test splitting to eliminate data leakage, and prepares feature matrices.
+Loads the dataset, extracts URL features, performs domain-based
+train/test splitting to reduce data leakage, and prepares feature matrices.
 """
 
 import os
@@ -66,7 +66,7 @@ def load_and_preprocess_dataset(
     y = df_features["label"]
     groups = df_features["domain_group"] if "domain_group" in df_features.columns else df_features["url"].apply(extract_domain_group)
 
-    # Use GroupShuffleSplit to strictly prevent domains in train set from appearing in test set
+    # Split data by domain groups so the same domain does not appear in both sets
     gss = GroupShuffleSplit(n_splits=1, test_size=test_size, random_state=random_state)
     train_idx, test_idx = next(gss.split(X, y, groups=groups))
 
